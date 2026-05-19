@@ -57,23 +57,16 @@ async def generate_resume(request: Request):
                 req = urllib.request.Request(
                     "https://openrouter.ai/api/v1/chat/completions",
                     data=payload,
-                    headers={
-                        "Content-Type": "application/json",
-                        "Authorization": "Bearer " + api_key,
-                        "HTTP-Referer": "https://resume-ai-v1.vercel.app",
-                        "X-Title": "ResumeAI"
-                    },
+                    headers={"Content-Type": "application/json", "Authorization": "Bearer " + api_key, "HTTP-Referer": "https://resume-ai-v1.vercel.app", "X-Title": "ResumeAI"},
                     method="POST"
                 )
                 with urllib.request.urlopen(req, timeout=30) as response:
                     result = json.loads(response.read().decode("utf-8"))
                     text = result["choices"][0]["message"]["content"]
                     text = text.replace("```html","").replace("```","").strip()
-                    logger.info("Success: " + model)
                     return {"resume_html": text}
             except urllib.error.HTTPError as e:
                 last_error = e.read().decode("utf-8")
-                logger.error("Failed " + model + ": " + last_error)
                 continue
             except Exception as e:
                 last_error = str(e)
